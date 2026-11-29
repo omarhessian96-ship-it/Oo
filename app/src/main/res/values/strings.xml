@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">مناسبة</string>
+    <string name="brand_subtitle_ar">ولاء رقمي وتسويق ذكي بالموقع الجغرافي</string>
+    <string name="brand_subtitle_en">Your Business. Closer to Your Customers.</string>
+    <string name="sign_in_google_ar">تسجيل الدخول عبر Google</string>
+    <string name="sign_in_google_en">Sign in with Google</string>
+</resources>

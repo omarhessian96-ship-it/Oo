@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and app preferences for Monaasba.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "Display name of the user." },
+        "preferredRole": { "type": "string", "enum": ["customer", "merchant"], "description": "Active workspace mode." },
+        "preferredLanguage": { "type": "string", "enum": ["ar", "en"], "description": "Preferred UI language." },
+        "marketingOptIn": { "type": "boolean", "description": "Global opt-in for promotional notifications." },
+        "locationOptIn": { "type": "boolean", "description": "Global opt-in for proximity geofencing." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "preferredRole", "preferredLanguage", "marketingOptIn", "locationOptIn", "createdAt", "updatedAt"]
+    },
+    "Store": {
+      "title": "Store",
+      "description": "Merchant brand/business registered on Monaasba.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "description": "Merchant Firebase Auth UID." },
+        "nameAr": { "type": "string", "description": "Arabic store name." },
+        "nameEn": { "type": "string", "description": "English store name." },
+        "category": { "type": "string", "enum": ["cafe", "restaurant", "bakery", "retail", "salon"] },
+        "planTier": { "type": "string", "enum": ["starter", "growth", "business", "enterprise"] },
+        "primaryColorHex": { "type": "string" },
+        "accentColorHex": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "nameAr", "nameEn", "category", "planTier", "primaryColorHex", "accentColorHex", "active", "createdAt", "updatedAt"]
+    },
+    "Branch": {
+      "title": "Branch",
+      "description": "Physical store branch with coordinates and geofencing radius.",
+      "type": "object",
+      "properties": {
+        "storeId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "nameAr": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "districtAr": { "type": "string" },
+        "districtEn": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "radiusMeters": { "type": "integer" },
+        "proximityMessageAr": { "type": "string" },
+        "proximityMessageEn": { "type": "string" },
+        "active": { "type": "boolean" },
+        "visitsCount": { "type": "integer" },
+        "alertsSentCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storeId", "ownerId", "nameAr", "nameEn", "districtAr", "districtEn", "latitude", "longitude", "radiusMeters", "proximityMessageAr", "proximityMessageEn", "active", "visitsCount", "alertsSentCount", "createdAt", "updatedAt"]
+    },
+    "LoyaltyCardTemplate": {
+      "title": "LoyaltyCardTemplate",
+      "description": "Merchant-configured digital loyalty stamp card design.",
+      "type": "object",
+      "properties": {
+        "storeId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "storeNameAr": { "type": "string" },
+        "storeNameEn": { "type": "string" },
+        "titleAr": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "rewardTitleAr": { "type": "string" },
+        "rewardTitleEn": { "type": "string" },
+        "stampsRequired": { "type": "integer" },
+        "primaryColorHex": { "type": "string" },
+        "accentColorHex": { "type": "string" },
+        "iconType": { "type": "string", "enum": ["coffee", "gift", "dining", "sparkles"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storeId", "ownerId", "storeNameAr", "storeNameEn", "titleAr", "titleEn", "rewardTitleAr", "rewardTitleEn", "stampsRequired", "primaryColorHex", "accentColorHex", "iconType", "active", "createdAt", "updatedAt"]
+    },
+    "CustomerMembership": {
+      "title": "CustomerMembership",
+      "description": "Customer passbook card tracking stamps, rewards, QR token, and alert preferences.",
+      "type": "object",
+      "properties": {
+        "storeId": { "type": "string" },
+        "cardId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "storeNameAr": { "type": "string" },
+        "storeNameEn": { "type": "string" },
+        "rewardTitleAr": { "type": "string" },
+        "rewardTitleEn": { "type": "string" },
+        "primaryColorHex": { "type": "string" },
+        "accentColorHex": { "type": "string" },
+        "qrToken": { "type": "string" },
+        "stampsCount": { "type": "integer" },
+        "stampsRequired": { "type": "integer" },
+        "rewardsEarned": { "type": "integer" },
+        "rewardsRedeemed": { "type": "integer" },
+        "notificationsEnabled": { "type": "boolean" },
+        "geofencingEnabled": { "type": "boolean" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "lastVisitAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storeId", "cardId", "ownerId", "customerId", "customerName", "storeNameAr", "storeNameEn", "rewardTitleAr", "rewardTitleEn", "primaryColorHex", "accentColorHex", "qrToken", "stampsCount", "stampsRequired", "rewardsEarned", "rewardsRedeemed", "notificationsEnabled", "geofencingEnabled", "joinedAt", "lastVisitAt", "updatedAt"]
+    },
+    "OfferCampaign": {
+      "title": "OfferCampaign",
+      "description": "Promotional offer or proximity-triggered message campaign.",
+      "type": "object",
+      "properties": {
+        "storeId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "branchId": { "type": "string" },
+        "branchNameAr": { "type": "string" },
+        "branchNameEn": { "type": "string" },
+        "titleAr": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "messageTemplateAr": { "type": "string" },
+        "messageTemplateEn": { "type": "string" },
+        "triggerType": { "type": "string", "enum": ["proximity", "scheduled", "instant"] },
+        "scheduledTimeLabel": { "type": "string" },
+        "active": { "type": "boolean" },
+        "sentCount": { "type": "integer" },
+        "redeemedCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storeId", "ownerId", "branchId", "branchNameAr", "branchNameEn", "titleAr", "titleEn", "messageTemplateAr", "messageTemplateEn", "triggerType", "scheduledTimeLabel", "active", "sentCount", "redeemedCount", "createdAt", "updatedAt"]
+    },
+    "StampEvent": {
+      "title": "StampEvent",
+      "description": "Immutable log of stamp, reward redemption, join, and geofence alert events.",
+      "type": "object",
+      "properties": {
+        "storeId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "membershipId": { "type": "string" },
+        "branchId": { "type": "string" },
+        "branchNameAr": { "type": "string" },
+        "branchNameEn": { "type": "string" },
+        "customerName": { "type": "string" },
+        "eventType": { "type": "string", "enum": ["stamp", "redeem", "join", "geofence_alert"] },
+        "delta": { "type": "integer" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storeId", "ownerId", "customerId", "membershipId", "branchId", "branchNameAr", "branchNameEn", "customerName", "eventType", "delta", "note", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and global privacy/notification preferences."
+    },
+    "/stores/{storeId}": {
+      "schema": { "$ref": "#/entities/Store" },
+      "description": "Merchant stores registered on Monaasba."
+    },
+    "/branches/{branchId}": {
+      "schema": { "$ref": "#/entities/Branch" },
+      "description": "Store branches with coordinates and geofencing radius."
+    },
+    "/loyalty_cards/{cardId}": {
+      "schema": { "$ref": "#/entities/LoyaltyCardTemplate" },
+      "description": "Loyalty card templates created by merchants."
+    },
+    "/memberships/{membershipId}": {
+      "schema": { "$ref": "#/entities/CustomerMembership" },
+      "description": "Customer loyalty card memberships and stamp progress."
+    },
+    "/offers/{offerId}": {
+      "schema": { "$ref": "#/entities/OfferCampaign" },
+      "description": "Merchant promotional offers and proximity alert messages."
+    },
+    "/stamp_events/{eventId}": {
+      "schema": { "$ref": "#/entities/StampEvent" },
+      "description": "Immutable audit log of QR stamps, reward redemptions, and geofence alerts."
+    }
+  }
+}

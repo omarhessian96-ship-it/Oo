@@ -1,0 +1,328 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidHex(hex) {
+      return hex is string && hex.size() >= 4 && hex.size() <= 12 && hex.matches('^#[0-9a-fA-F]+$');
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.preferredRole in ['customer', 'merchant'] &&
+             data.preferredLanguage in ['ar', 'en'] &&
+             data.marketingOptIn is bool &&
+             data.locationOptIn is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStore(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.nameAr is string && data.nameAr.size() >= 1 && data.nameAr.size() <= 80 &&
+             data.nameEn is string && data.nameEn.size() >= 1 && data.nameEn.size() <= 80 &&
+             data.category in ['cafe', 'restaurant', 'bakery', 'retail', 'salon'] &&
+             data.planTier in ['starter', 'growth', 'business', 'enterprise'] &&
+             isValidHex(data.primaryColorHex) &&
+             isValidHex(data.accentColorHex) &&
+             data.active is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBranch(data) {
+      return isValidId(data.storeId) &&
+             data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.nameAr is string && data.nameAr.size() >= 1 && data.nameAr.size() <= 80 &&
+             data.nameEn is string && data.nameEn.size() >= 1 && data.nameEn.size() <= 80 &&
+             data.districtAr is string && data.districtAr.size() >= 1 && data.districtAr.size() <= 80 &&
+             data.districtEn is string && data.districtEn.size() >= 1 && data.districtEn.size() <= 80 &&
+             (data.latitude is float || data.latitude is int) && data.latitude >= -90 && data.latitude <= 90 &&
+             (data.longitude is float || data.longitude is int) && data.longitude >= -180 && data.longitude <= 180 &&
+             data.radiusMeters is int && data.radiusMeters >= 50 && data.radiusMeters <= 5000 &&
+             data.proximityMessageAr is string && data.proximityMessageAr.size() >= 1 && data.proximityMessageAr.size() <= 240 &&
+             data.proximityMessageEn is string && data.proximityMessageEn.size() >= 1 && data.proximityMessageEn.size() <= 240 &&
+             data.active is bool &&
+             data.visitsCount is int && data.visitsCount >= 0 &&
+             data.alertsSentCount is int && data.alertsSentCount >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLoyaltyCard(data) {
+      return isValidId(data.storeId) &&
+             data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.storeNameAr is string && data.storeNameAr.size() >= 1 && data.storeNameAr.size() <= 80 &&
+             data.storeNameEn is string && data.storeNameEn.size() >= 1 && data.storeNameEn.size() <= 80 &&
+             data.titleAr is string && data.titleAr.size() >= 1 && data.titleAr.size() <= 80 &&
+             data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 80 &&
+             data.rewardTitleAr is string && data.rewardTitleAr.size() >= 1 && data.rewardTitleAr.size() <= 120 &&
+             data.rewardTitleEn is string && data.rewardTitleEn.size() >= 1 && data.rewardTitleEn.size() <= 120 &&
+             data.stampsRequired is int && data.stampsRequired >= 1 && data.stampsRequired <= 30 &&
+             isValidHex(data.primaryColorHex) &&
+             isValidHex(data.accentColorHex) &&
+             data.iconType in ['coffee', 'gift', 'dining', 'sparkles'] &&
+             data.active is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMembership(data) {
+      return isValidId(data.storeId) &&
+             isValidId(data.cardId) &&
+             data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.customerId is string && data.customerId.size() >= 1 && data.customerId.size() <= 128 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+             data.storeNameAr is string && data.storeNameAr.size() >= 1 && data.storeNameAr.size() <= 80 &&
+             data.storeNameEn is string && data.storeNameEn.size() >= 1 && data.storeNameEn.size() <= 80 &&
+             data.rewardTitleAr is string && data.rewardTitleAr.size() >= 1 && data.rewardTitleAr.size() <= 120 &&
+             data.rewardTitleEn is string && data.rewardTitleEn.size() >= 1 && data.rewardTitleEn.size() <= 120 &&
+             isValidHex(data.primaryColorHex) &&
+             isValidHex(data.accentColorHex) &&
+             data.qrToken is string && data.qrToken.size() >= 4 && data.qrToken.size() <= 160 &&
+             data.stampsCount is int && data.stampsCount >= 0 && data.stampsCount <= 1000 &&
+             data.stampsRequired is int && data.stampsRequired >= 1 && data.stampsRequired <= 30 &&
+             data.rewardsEarned is int && data.rewardsEarned >= 0 && data.rewardsEarned <= 1000 &&
+             data.rewardsRedeemed is int && data.rewardsRedeemed >= 0 && data.rewardsRedeemed <= 1000 &&
+             data.notificationsEnabled is bool &&
+             data.geofencingEnabled is bool &&
+             isValidTimestamp(data.joinedAt) &&
+             isValidTimestamp(data.lastVisitAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidOffer(data) {
+      return isValidId(data.storeId) &&
+             data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.branchId is string && data.branchId.size() >= 1 && data.branchId.size() <= 128 &&
+             data.branchNameAr is string && data.branchNameAr.size() >= 1 && data.branchNameAr.size() <= 80 &&
+             data.branchNameEn is string && data.branchNameEn.size() >= 1 && data.branchNameEn.size() <= 80 &&
+             data.titleAr is string && data.titleAr.size() >= 1 && data.titleAr.size() <= 100 &&
+             data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 100 &&
+             data.messageTemplateAr is string && data.messageTemplateAr.size() >= 1 && data.messageTemplateAr.size() <= 280 &&
+             data.messageTemplateEn is string && data.messageTemplateEn.size() >= 1 && data.messageTemplateEn.size() <= 280 &&
+             data.triggerType in ['proximity', 'scheduled', 'instant'] &&
+             data.scheduledTimeLabel is string && data.scheduledTimeLabel.size() <= 60 &&
+             data.active is bool &&
+             data.sentCount is int && data.sentCount >= 0 &&
+             data.redeemedCount is int && data.redeemedCount >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStampEvent(data) {
+      return isValidId(data.storeId) &&
+             data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.customerId is string && data.customerId.size() >= 1 && data.customerId.size() <= 128 &&
+             isValidId(data.membershipId) &&
+             data.branchId is string && data.branchId.size() >= 1 && data.branchId.size() <= 128 &&
+             data.branchNameAr is string && data.branchNameAr.size() >= 1 && data.branchNameAr.size() <= 80 &&
+             data.branchNameEn is string && data.branchNameEn.size() >= 1 && data.branchNameEn.size() <= 80 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+             data.eventType in ['stamp', 'redeem', 'join', 'geofence_alert'] &&
+             data.delta is int && data.delta >= -30 && data.delta <= 30 &&
+             data.note is string && data.note.size() <= 200 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'preferredRole', 'preferredLanguage', 'marketingOptIn', 'locationOptIn', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'preferredRole', 'preferredLanguage', 'marketingOptIn', 'locationOptIn', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredRole', 'preferredLanguage', 'marketingOptIn', 'locationOptIn', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    match /stores/{storeId} {
+      allow get: if isSignedIn() && isValidId(storeId) && (existing().ownerId == request.auth.uid || existing().active == true);
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || existing().active == true);
+
+      allow create: if isSignedIn() &&
+                       isValidId(storeId) &&
+                       incoming().ownerId == request.auth.uid &&
+                       incoming().keys().hasAll(['ownerId', 'nameAr', 'nameEn', 'category', 'planTier', 'primaryColorHex', 'accentColorHex', 'active', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['ownerId', 'nameAr', 'nameEn', 'category', 'planTier', 'primaryColorHex', 'accentColorHex', 'active', 'createdAt', 'updatedAt']) &&
+                       isValidStore(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(storeId) &&
+                       isValidStore(incoming()) &&
+                       existing().ownerId == request.auth.uid &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['nameAr', 'nameEn', 'category', 'planTier', 'primaryColorHex', 'accentColorHex', 'active', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(storeId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /branches/{branchId} {
+      allow get: if isSignedIn() && isValidId(branchId) && (existing().ownerId == request.auth.uid || existing().active == true);
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || existing().active == true);
+
+      allow create: if isSignedIn() &&
+                       isValidId(branchId) &&
+                       incoming().ownerId == request.auth.uid &&
+                       incoming().keys().hasAll(['storeId', 'ownerId', 'nameAr', 'nameEn', 'districtAr', 'districtEn', 'latitude', 'longitude', 'radiusMeters', 'proximityMessageAr', 'proximityMessageEn', 'active', 'visitsCount', 'alertsSentCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['storeId', 'ownerId', 'nameAr', 'nameEn', 'districtAr', 'districtEn', 'latitude', 'longitude', 'radiusMeters', 'proximityMessageAr', 'proximityMessageEn', 'active', 'visitsCount', 'alertsSentCount', 'createdAt', 'updatedAt']) &&
+                       isValidBranch(incoming()) &&
+                       exists(/databases/$(database)/documents/stores/$(incoming().storeId)) &&
+                       get(/databases/$(database)/documents/stores/$(incoming().storeId)).data.ownerId == request.auth.uid;
+
+      allow update: if isSignedIn() &&
+                       isValidId(branchId) &&
+                       isValidBranch(incoming()) &&
+                       existing().ownerId == request.auth.uid &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().storeId == existing().storeId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['nameAr', 'nameEn', 'districtAr', 'districtEn', 'latitude', 'longitude', 'radiusMeters', 'proximityMessageAr', 'proximityMessageEn', 'active', 'visitsCount', 'alertsSentCount', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(branchId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /loyalty_cards/{cardId} {
+      allow get: if isSignedIn() && isValidId(cardId) && (existing().ownerId == request.auth.uid || existing().active == true);
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || existing().active == true);
+
+      allow create: if isSignedIn() &&
+                       isValidId(cardId) &&
+                       incoming().ownerId == request.auth.uid &&
+                       incoming().keys().hasAll(['storeId', 'ownerId', 'storeNameAr', 'storeNameEn', 'titleAr', 'titleEn', 'rewardTitleAr', 'rewardTitleEn', 'stampsRequired', 'primaryColorHex', 'accentColorHex', 'iconType', 'active', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['storeId', 'ownerId', 'storeNameAr', 'storeNameEn', 'titleAr', 'titleEn', 'rewardTitleAr', 'rewardTitleEn', 'stampsRequired', 'primaryColorHex', 'accentColorHex', 'iconType', 'active', 'createdAt', 'updatedAt']) &&
+                       isValidLoyaltyCard(incoming()) &&
+                       exists(/databases/$(database)/documents/stores/$(incoming().storeId)) &&
+                       get(/databases/$(database)/documents/stores/$(incoming().storeId)).data.ownerId == request.auth.uid;
+
+      allow update: if isSignedIn() &&
+                       isValidId(cardId) &&
+                       isValidLoyaltyCard(incoming()) &&
+                       existing().ownerId == request.auth.uid &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().storeId == existing().storeId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['storeNameAr', 'storeNameEn', 'titleAr', 'titleEn', 'rewardTitleAr', 'rewardTitleEn', 'stampsRequired', 'primaryColorHex', 'accentColorHex', 'iconType', 'active', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(cardId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /memberships/{membershipId} {
+      allow get: if isSignedIn() && isValidId(membershipId) && (existing().ownerId == request.auth.uid || existing().customerId == request.auth.uid);
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || existing().customerId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(membershipId) &&
+                       incoming().keys().hasAll(['storeId', 'cardId', 'ownerId', 'customerId', 'customerName', 'storeNameAr', 'storeNameEn', 'rewardTitleAr', 'rewardTitleEn', 'primaryColorHex', 'accentColorHex', 'qrToken', 'stampsCount', 'stampsRequired', 'rewardsEarned', 'rewardsRedeemed', 'notificationsEnabled', 'geofencingEnabled', 'joinedAt', 'lastVisitAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['storeId', 'cardId', 'ownerId', 'customerId', 'customerName', 'storeNameAr', 'storeNameEn', 'rewardTitleAr', 'rewardTitleEn', 'primaryColorHex', 'accentColorHex', 'qrToken', 'stampsCount', 'stampsRequired', 'rewardsEarned', 'rewardsRedeemed', 'notificationsEnabled', 'geofencingEnabled', 'joinedAt', 'lastVisitAt', 'updatedAt']) &&
+                       isValidMembership(incoming()) &&
+                       exists(/databases/$(database)/documents/stores/$(incoming().storeId)) &&
+                       (
+                         (incoming().ownerId == request.auth.uid && get(/databases/$(database)/documents/stores/$(incoming().storeId)).data.ownerId == request.auth.uid) ||
+                         (incoming().customerId == request.auth.uid &&
+                          incoming().ownerId == get(/databases/$(database)/documents/stores/$(incoming().storeId)).data.ownerId &&
+                          incoming().stampsCount == 0 &&
+                          incoming().rewardsEarned == 0 &&
+                          incoming().rewardsRedeemed == 0)
+                       );
+
+      allow update: if isSignedIn() &&
+                       isValidId(membershipId) &&
+                       isValidMembership(incoming()) &&
+                       incoming().storeId == existing().storeId &&
+                       incoming().cardId == existing().cardId &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().customerId == existing().customerId &&
+                       incoming().qrToken == existing().qrToken &&
+                       incoming().joinedAt == existing().joinedAt &&
+                       (
+                         (existing().ownerId == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['stampsCount', 'stampsRequired', 'rewardsEarned', 'rewardsRedeemed', 'lastVisitAt', 'updatedAt', 'storeNameAr', 'storeNameEn', 'rewardTitleAr', 'rewardTitleEn', 'primaryColorHex', 'accentColorHex', 'customerName'])) ||
+                         (existing().customerId == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['notificationsEnabled', 'geofencingEnabled', 'updatedAt']))
+                       );
+
+      allow delete: if isSignedIn() && isValidId(membershipId) && (existing().ownerId == request.auth.uid || existing().customerId == request.auth.uid);
+    }
+
+    match /offers/{offerId} {
+      allow get: if isSignedIn() && isValidId(offerId) && (existing().ownerId == request.auth.uid || existing().active == true);
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || existing().active == true);
+
+      allow create: if isSignedIn() &&
+                       isValidId(offerId) &&
+                       incoming().ownerId == request.auth.uid &&
+                       incoming().keys().hasAll(['storeId', 'ownerId', 'branchId', 'branchNameAr', 'branchNameEn', 'titleAr', 'titleEn', 'messageTemplateAr', 'messageTemplateEn', 'triggerType', 'scheduledTimeLabel', 'active', 'sentCount', 'redeemedCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['storeId', 'ownerId', 'branchId', 'branchNameAr', 'branchNameEn', 'titleAr', 'titleEn', 'messageTemplateAr', 'messageTemplateEn', 'triggerType', 'scheduledTimeLabel', 'active', 'sentCount', 'redeemedCount', 'createdAt', 'updatedAt']) &&
+                       isValidOffer(incoming()) &&
+                       exists(/databases/$(database)/documents/stores/$(incoming().storeId)) &&
+                       get(/databases/$(database)/documents/stores/$(incoming().storeId)).data.ownerId == request.auth.uid;
+
+      allow update: if isSignedIn() &&
+                       isValidId(offerId) &&
+                       isValidOffer(incoming()) &&
+                       existing().ownerId == request.auth.uid &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().storeId == existing().storeId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['branchId', 'branchNameAr', 'branchNameEn', 'titleAr', 'titleEn', 'messageTemplateAr', 'messageTemplateEn', 'triggerType', 'scheduledTimeLabel', 'active', 'sentCount', 'redeemedCount', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(offerId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /stamp_events/{eventId} {
+      allow get: if isSignedIn() && isValidId(eventId) && (existing().ownerId == request.auth.uid || existing().customerId == request.auth.uid);
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || existing().customerId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(eventId) &&
+                       incoming().keys().hasAll(['storeId', 'ownerId', 'customerId', 'membershipId', 'branchId', 'branchNameAr', 'branchNameEn', 'customerName', 'eventType', 'delta', 'note', 'createdAt']) &&
+                       incoming().keys().hasOnly(['storeId', 'ownerId', 'customerId', 'membershipId', 'branchId', 'branchNameAr', 'branchNameEn', 'customerName', 'eventType', 'delta', 'note', 'createdAt']) &&
+                       isValidStampEvent(incoming()) &&
+                       exists(/databases/$(database)/documents/memberships/$(incoming().membershipId)) &&
+                       (
+                         incoming().ownerId == request.auth.uid ||
+                         (incoming().customerId == request.auth.uid && (incoming().eventType == 'join' || incoming().eventType == 'geofence_alert'))
+                       );
+
+      allow update, delete: if false;
+    }
+  }
+}
